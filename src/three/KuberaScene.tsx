@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import { KUBERA_PLOTS, LAYOUT_CENTER, PLOT_MAP } from "@/data/kuberaLayout";
+import { KUBERA_PLOTS, PLOT_MAP } from "@/data/kuberaLayout";
 import {
   getEffectivePlotStatus,
   useKuberaStore,
@@ -16,14 +16,54 @@ import { RoadsAndCurbs } from "./RoadsAndCurbs";
 import { EnvironmentProps } from "./TreesLampsTraffic";
 import { PlotsLayer } from "./PlotsMesh";
 import { EntranceArch, LiveStatusBillboard } from "./EntranceAndBillboard";
+import {
+  HighMastLightTower,
+  HighTensionTransmissionLine,
+  OverheadWaterTankTower,
+  SurroundingVillageContext,
+  TelecomCellTower,
+} from "./RealisticTowersAndContext";
+import { LivingCommunity } from "./RealisticPeopleAndLife";
+import { RoadMicroDetails } from "./RoadMicroDetails";
 
-const HERO_POS = new THREE.Vector3(-8.5, 50, 76);
-const HERO_TARGET = new THREE.Vector3(-8.5, 0, 1.5);
-const TOP_POS = new THREE.Vector3(-8.5, 112, -3.99);
-const TOP_TARGET = new THREE.Vector3(-8.5, 0, -4.0);
+/**
+ * Dynamically computes the exact aspect-aware camera position & target so the ENTIRE
+ * Kubera layout (Plot 64 spire → Entrance Arch & Billboard, Named Parcel & Water Tower → East Canal & Plot 62)
+ * fits cleanly inside ANY screen aspect ratio (laptop 1280×720, 1440×900, ultrawide, or mobile!)
+ * with generous breathing room for the TopBar and bottom pill!
+ */
+function computeFitCamera(mode: "hero" | "top", width: number, height: number, fovDeg = 38) {
+  const aspect = Math.max(0.5, width / Math.max(1, height));
+  const vFov = (fovDeg * Math.PI) / 180;
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+
+  // Full bounding box with safe padding (accounts for TopBar, Legend, Water Tower & Billboard)
+  const boxW = mode === "top" ? 84 : 96;
+  const boxH = mode === "top" ? 88 : 94;
+
+  const distV = (boxH * 0.5) / Math.tan(vFov / 2);
+  const distH = (boxW * 0.5) / Math.tan(hFov / 2);
+  const dist = Math.max(distV, distH);
+
+  if (mode === "top") {
+    return {
+      target: new THREE.Vector3(-9.0, 0, -2.5),
+      pos: new THREE.Vector3(-9.0, dist * 1.06, -2.49),
+    };
+  }
+  const elev = 0.66; // ~38° crisp drone overview framing all edges cleanly
+  return {
+    target: new THREE.Vector3(-9.0, 0, 1.5),
+    pos: new THREE.Vector3(
+      -9.0,
+      Math.sin(elev) * dist,
+      1.5 + Math.cos(elev) * dist
+    ),
+  };
+}
 
 function CameraRig() {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const controlsRef = useRef<OrbitControlsImpl>(null);
 
   const cameraCommand = useKuberaStore((s) => s.cameraCommand);
@@ -37,6 +77,17 @@ function CameraRig() {
   const goalTarget = useRef<THREE.Vector3 | null>(null);
   const lastCompass = useRef(0);
   const handledNonce = useRef(0);
+  const didInitialFit = useRef(false);
+
+  // Fit ENTIRE layout to exact viewport dimensions right on initial mount!
+  useEffect(() => {
+    if (didInitialFit.current || !controlsRef.current) return;
+    didInitialFit.current = true;
+    const fit = computeFitCamera("hero", size.width, size.height, 38);
+    camera.position.copy(fit.pos);
+    controlsRef.current.target.copy(fit.target);
+    controlsRef.current.update();
+  }, [camera, size.width, size.height]);
 
   // React to explicit camera commands
   useEffect(() => {
@@ -45,11 +96,13 @@ function CameraRig() {
     const ctrl = controlsRef.current;
 
     if (cameraCommand.type === "hero") {
-      goalPos.current = HERO_POS.clone();
-      goalTarget.current = HERO_TARGET.clone();
+      const fit = computeFitCamera("hero", size.width, size.height, 38);
+      goalPos.current = fit.pos;
+      goalTarget.current = fit.target;
     } else if (cameraCommand.type === "top") {
-      goalPos.current = TOP_POS.clone();
-      goalTarget.current = TOP_TARGET.clone();
+      const fit = computeFitCamera("top", size.width, size.height, 38);
+      goalPos.current = fit.pos;
+      goalTarget.current = fit.target;
     } else if (cameraCommand.type === "north" && ctrl) {
       const dist = camera.position.distanceTo(ctrl.target);
       const y = Math.max(12, camera.position.y - ctrl.target.y);
@@ -65,22 +118,20 @@ function CameraRig() {
         .subVectors(camera.position, ctrl.target)
         .normalize();
       const curDist = camera.position.distanceTo(ctrl.target);
-      const nextDist = Math.max(9, Math.min(125, curDist + cameraCommand.delta));
+      const nextDist = Math.max(8, Math.min(230, curDist + cameraCommand.delta));
       goalTarget.current = ctrl.target.clone();
       goalPos.current = ctrl.target.clone().addScaledVector(dir, nextDist);
     } else if (cameraCommand.type === "focusPlot") {
       const plot = PLOT_MAP[cameraCommand.plotId];
       if (plot) {
         const [px, pz] = plot.center;
-        // Shift camera target slightly EAST so the selected plot renders cleanly left-of-center,
-        // completely unobstructed by the right-side Plot Detail Drawer!
         const drawerShift = typeof window !== "undefined" && window.innerWidth >= 900 ? 2.4 : 0;
         const target = new THREE.Vector3(px + drawerShift, 0.2, pz);
         const span = Math.max(plot.bounds.width, plot.bounds.depth);
         const dist = Math.max(11.5, span * 2.55);
         goalTarget.current = target;
         if (viewMode === "top") {
-          goalPos.current = new THREE.Vector3(target.x, Math.max(18, dist * 1.6), target.z + 0.08);
+          goalPos.current = new THREE.Vector3(target.x, Math.max(18, dist * 1.6), target.z + 0.02);
         } else {
           goalPos.current = new THREE.Vector3(target.x - 1.5, dist * 0.72, target.z + dist * 0.96);
         }
@@ -93,7 +144,7 @@ function CameraRig() {
         cameraCommand.target[2] + cameraCommand.offset[2]
       );
     }
-  }, [cameraCommand, camera, viewMode]);
+  }, [cameraCommand, camera, viewMode, size.width, size.height]);
 
   useFrame((_, delta) => {
     const ctrl = controlsRef.current;
@@ -136,11 +187,11 @@ function CameraRig() {
     <OrbitControls
       ref={controlsRef}
       makeDefault
-      target={[HERO_TARGET.x, HERO_TARGET.y, HERO_TARGET.z]}
+      target={[-9.0, 0, 1.5]}
       enableDamping
       dampingFactor={0.075}
       minDistance={8}
-      maxDistance={150}
+      maxDistance={235}
       maxPolarAngle={viewMode === "top" ? 0.08 : Math.PI * 0.465}
       minPolarAngle={0.02}
       enableRotate={viewMode !== "top"}
@@ -254,21 +305,21 @@ function InnerWorld() {
         args={[lighting.hemiSky, lighting.hemiGround, lighting.hemiIntensity]}
       />
 
-      {/* Key Sunlight with razor-sharp 2048/4096 PCF soft shadow frustum */}
+      {/* Key Sunlight with razor-sharp 4096×4096 PCF soft shadow frustum */}
       <directionalLight
         position={lighting.sunPos}
         color={lighting.sunColor}
         intensity={lighting.sunIntensity}
         castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-camera-left={-54}
-        shadow-camera-right={42}
-        shadow-camera-top={48}
-        shadow-camera-bottom={-52}
+        shadow-mapSize={[4096, 4096]}
+        shadow-camera-left={-58}
+        shadow-camera-right={46}
+        shadow-camera-top={52}
+        shadow-camera-bottom={-58}
         shadow-camera-near={10}
-        shadow-camera-far={185}
-        shadow-bias={-0.00035}
-        shadow-normalBias={0.045}
+        shadow-camera-far={195}
+        shadow-bias={-0.00028}
+        shadow-normalBias={0.04}
       />
 
       {/* Soft cool rim/fill directional bounce */}
@@ -293,13 +344,24 @@ function InnerWorld() {
       {/* Textured Roads, Dashed Lines, Spline Entrance Road, Named Parcels & Perimeter */}
       <RoadsAndCurbs groundStyle={groundStyle} nightFactor={lighting.nightFactor} />
 
-      {/* Grand Entrance Archway & Live-Synced 3D Status Billboard */}
+      {/* Grand Entrance Archway, Live Billboard & Real-World Utility Towers */}
       <EntranceArch nightFactor={lighting.nightFactor} />
       <LiveStatusBillboard
         availableIds={availableIds}
         soldCount={soldCount}
         nightFactor={lighting.nightFactor}
       />
+      <OverheadWaterTankTower nightFactor={lighting.nightFactor} />
+      <HighMastLightTower nightFactor={lighting.nightFactor} />
+
+      {/* Distant Countryside Skyline Infrastructure (Towers, Power Lines & Village Context) */}
+      {groundStyle === "countryside" && (
+        <>
+          <TelecomCellTower nightFactor={lighting.nightFactor} />
+          <HighTensionTransmissionLine />
+          <SurroundingVillageContext nightFactor={lighting.nightFactor} />
+        </>
+      )}
 
       {/* All 94 Beveled Plot Slabs + Guest House (Plot 9) + 4 Construction Houses */}
       <PlotsLayer nightFactor={lighting.nightFactor} />
@@ -311,6 +373,10 @@ function InnerWorld() {
         groundStyle={groundStyle}
         nightFactor={lighting.nightFactor}
       />
+
+      {/* Minute Real-World Road Details, Transformer Yard, Living Pedestrians, Guard & Soaring Birds */}
+      <RoadMicroDetails />
+      <LivingCommunity />
 
       <CameraRig />
     </>
@@ -324,10 +390,10 @@ export function KuberaScene() {
         shadows="percentage"
         dpr={[1, 2]}
         camera={{
-          position: [HERO_POS.x, HERO_POS.y, HERO_POS.z],
+          position: [-9.0, 76, 102],
           fov: 38,
           near: 0.4,
-          far: 420,
+          far: 620,
         }}
         gl={{
           antialias: true,

@@ -708,12 +708,16 @@ export const ENTRANCE_ROAD_POINTS: Point2D[] = [
  * West Highway / Approach Bypass (inspired by real satellite context).
  */
 export const WEST_HIGHWAY_POINTS: Point2D[] = [
+  [-30.0, -185.0],
+  [-41.0, -118.0],
   [-52.0, -52.0],
   [-54.5, -28.0],
   [-58.0, 0.0],
   [-62.5, 26.0],
   [-68.0, 52.0],
-  [-74.0, 74.0],
+  [-74.0, 82.0],
+  [-86.0, 132.0],
+  [-98.0, 185.0],
 ];
 
 /**
@@ -788,6 +792,8 @@ export const SITE_CANAL_POLYGONS: Point2D[][] = [
  * (inspired by the real satellite photo of Chinthalapalem / Kothavalasa!).
  */
 export const OUTER_RIVER_POINTS: Point2D[] = [
+  [-155.0, -122.0],
+  [-95.0, -89.0],
   [-34.0, -56.0],
   [-14.0, -45.0],
   [6.0, -35.0],
@@ -795,6 +801,8 @@ export const OUTER_RIVER_POINTS: Point2D[] = [
   [46.0, -13.0],
   [68.0, -2.0],
   [90.0, 10.0],
+  [138.0, 36.0],
+  [190.0, 65.0],
 ];
 
 /**
@@ -876,12 +884,12 @@ export function generateRoadsideTrees(): TreePlacement[] {
     }
   }
 
-  // Along Entrance Road avenue (lush welcoming palm avenue!)
+  // Along Entrance Road avenue (wide welcoming palm avenue clear of arch text!)
   for (let i = 1; i < ENTRANCE_ROAD_POINTS.length; i++) {
     const [x, z] = ENTRANCE_ROAD_POINTS[i];
-    if (z < 27.5) continue;
-    add(x - 2.35, z, "palm", 1.05 + (i % 2) * 0.14);
-    add(x + 2.35, z, "palm", 1.05 + ((i + 1) % 2) * 0.14);
+    if (z < 29.5) continue;
+    add(x - 3.2, z, "palm", 1.05 + (i % 2) * 0.12);
+    add(x + 3.2, z, "palm", 1.05 + ((i + 1) % 2) * 0.12);
   }
 
   return trees;

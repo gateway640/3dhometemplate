@@ -253,35 +253,42 @@ export function getTextureLibrary(): TextureLibrary {
   }
   const graniteMap = finalizeTexture(grC, { repeatX: 2, repeatY: 2 });
 
-  // 7. COUNTRYSIDE TERRAIN (rich multi-scale Andhra lush grass & agricultural patchwork!)
+  // 7. COUNTRYSIDE TERRAIN (TOROIDAL SEAMLESS WRAP — ZERO checkerboard seams!)
   const [gtC, gtCtx] = makeCanvas(1024, 1024);
   const [gtB, gtBCtx] = makeCanvas(512, 512);
   const rngT = createRng(707);
-  gtCtx.fillStyle = "#7a945c";
+  gtCtx.fillStyle = "#7a955c";
   gtCtx.fillRect(0, 0, 1024, 1024);
   gtBCtx.fillStyle = "#808080";
   gtBCtx.fillRect(0, 0, 512, 512);
 
-  // Subtle large field patches inspired by real satellite view
-  for (let i = 0; i < 55; i++) {
+  // Subtle large field patches wrapped across all 9 toroidal offsets so edges match 100% seamlessly
+  for (let i = 0; i < 42; i++) {
     const x = rngT() * 1024;
     const y = rngT() * 1024;
-    const r = 70 + rngT() * 190;
-    const grad = gtCtx.createRadialGradient(x, y, 10, x, y, r);
+    const r = 80 + rngT() * 175;
     const kind = rngT();
-    if (kind > 0.65) {
-      grad.addColorStop(0, "rgba(104, 134, 72, 0.38)");
-    } else if (kind > 0.35) {
-      grad.addColorStop(0, "rgba(148, 132, 92, 0.25)"); // warm dry earth hint
-    } else {
-      grad.addColorStop(0, "rgba(82, 114, 62, 0.34)");
+    const col =
+      kind > 0.65
+        ? "rgba(104, 134, 72, 0.28)"
+        : kind > 0.35
+          ? "rgba(146, 132, 92, 0.20)"
+          : "rgba(84, 114, 62, 0.26)";
+    for (const ox of [-1024, 0, 1024]) {
+      for (const oy of [-1024, 0, 1024]) {
+        const px = x + ox;
+        const py = y + oy;
+        if (px + r < 0 || px - r > 1024 || py + r < 0 || py - r > 1024) continue;
+        const grad = gtCtx.createRadialGradient(px, py, 10, px, py, r);
+        grad.addColorStop(0, col);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        gtCtx.fillStyle = grad;
+        gtCtx.fillRect(0, 0, 1024, 1024);
+      }
     }
-    grad.addColorStop(1, "rgba(0,0,0,0)");
-    gtCtx.fillStyle = grad;
-    gtCtx.fillRect(0, 0, 1024, 1024);
   }
   // Fine meadow blade noise
-  for (let i = 0; i < 40000; i++) {
+  for (let i = 0; i < 42000; i++) {
     const x = rngT() * 1024;
     const y = rngT() * 1024;
     const w = 1 + rngT() * 2.5;
@@ -289,10 +296,10 @@ export function getTextureLibrary(): TextureLibrary {
     const pick = rngT();
     gtCtx.fillStyle =
       pick > 0.66
-        ? "rgba(136,162,92,0.32)"
+        ? "rgba(136,162,92,0.28)"
         : pick > 0.33
-          ? "rgba(88,116,58,0.28)"
-          : "rgba(164,148,104,0.22)";
+          ? "rgba(88,116,58,0.24)"
+          : "rgba(162,148,104,0.18)";
     gtCtx.fillRect(x, y, w, h);
   }
   for (let i = 0; i < 16000; i++) {
@@ -302,8 +309,8 @@ export function getTextureLibrary(): TextureLibrary {
     gtBCtx.fillStyle = `rgb(${t},${t},${t})`;
     gtBCtx.fillRect(x, y, 2, 2);
   }
-  const grassTerrainMap = finalizeTexture(gtC, { repeatX: 7, repeatY: 7 });
-  const grassTerrainBump = finalizeTexture(gtB, { srgb: false, repeatX: 12, repeatY: 12 });
+  const grassTerrainMap = finalizeTexture(gtC, { repeatX: 9, repeatY: 9 });
+  const grassTerrainBump = finalizeTexture(gtB, { srgb: false, repeatX: 14, repeatY: 14 });
 
   // 8. PLOT SLAB TEXTURES (tactile architectural satin stone + subtle lush micro-grain)
   const makePlotTex = (baseHex: string, lightRgba: string, darkRgba: string, seed: number) => {

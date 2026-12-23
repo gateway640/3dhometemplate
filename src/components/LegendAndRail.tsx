@@ -38,7 +38,7 @@ export function LegendCard() {
   if (showPlotsDrawer) return null;
 
   return (
-    <div className="hidden md:block fixed left-2.5 bottom-3 z-20 w-[262px]">
+    <div className="hidden md:block fixed left-2.5 bottom-3 z-20 w-[236px]">
       <div className="glass-panel rounded-2xl overflow-hidden">
         <button
           onClick={() => setShowLegend(!showLegend)}
@@ -121,22 +121,84 @@ export function LegendCard() {
               </div>
             </div>
 
-            <button
-              onClick={() => {
-                selectPlot(null);
-                useKuberaStore.getState().setShowScenePanel(false);
-                issueCameraCommand({
-                  type: "focusPoint",
-                  target: [1.5, 2.2, 29.0],
-                  offset: [-2.0, 9.5, 21.5],
-                  nonce: Date.now(),
-                });
-              }}
-              className="w-full py-1.5 rounded-xl bg-white/6 hover:bg-white/12 border border-white/10 text-[10.5px] font-semibold text-amber-200 inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
-            >
-              <Home className="h-3 w-3" />
-              View Entrance Arch &amp; Billboard
-            </button>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                onClick={() => {
+                  selectPlot(null);
+                  useKuberaStore.getState().setShowScenePanel(false);
+                  issueCameraCommand({
+                    type: "focusPoint",
+                    target: [1.5, 2.2, 29.0],
+                    offset: [-2.0, 9.5, 21.5],
+                    nonce: Date.now(),
+                  });
+                }}
+                className="py-1.5 rounded-xl bg-white/6 hover:bg-white/12 border border-white/10 text-[10px] font-semibold text-amber-200 inline-flex items-center justify-center gap-1 transition cursor-pointer"
+              >
+                <Home className="h-3 w-3" />
+                Arch &amp; Sign
+              </button>
+              <button
+                onClick={() => {
+                  selectPlot(null);
+                  useKuberaStore.getState().setShowScenePanel(false);
+                  issueCameraCommand({
+                    type: "focusPoint",
+                    target: [-28.5, 5.2, 16.8],
+                    offset: [11.5, 10.5, 16.5],
+                    nonce: Date.now(),
+                  });
+                }}
+                className="py-1.5 rounded-xl bg-white/6 hover:bg-white/12 border border-white/10 text-[10px] font-semibold text-sky-200 inline-flex items-center justify-center gap-1 transition cursor-pointer"
+              >
+                Water Tower
+              </button>
+              <button
+                onClick={() => {
+                  selectPlot(null);
+                  useKuberaStore.getState().setShowScenePanel(false);
+                  issueCameraCommand({
+                    type: "focusPoint",
+                    target: [-36.0, 9.5, -28.0],
+                    offset: [22.0, 14.0, 38.0],
+                    nonce: Date.now(),
+                  });
+                }}
+                className="py-1.5 rounded-xl bg-white/6 hover:bg-white/12 border border-white/10 text-[10px] font-semibold text-rose-200 inline-flex items-center justify-center gap-1 transition cursor-pointer"
+              >
+                5G Tower
+              </button>
+              <button
+                onClick={() => {
+                  selectPlot(null);
+                  useKuberaStore.getState().setShowScenePanel(false);
+                  issueCameraCommand({
+                    type: "focusPoint",
+                    target: [17.0, 1.4, 12.6],
+                    offset: [-6.8, 2.8, 6.2],
+                    nonce: Date.now(),
+                  });
+                }}
+                className="py-1.5 rounded-xl bg-white/6 hover:bg-white/12 border border-white/10 text-[10px] font-semibold text-emerald-200 inline-flex items-center justify-center gap-1 transition cursor-pointer"
+              >
+                Guest House
+              </button>
+              <button
+                onClick={() => {
+                  selectPlot(null);
+                  useKuberaStore.getState().setShowScenePanel(false);
+                  issueCameraCommand({
+                    type: "focusPoint",
+                    target: [19.1, 1.0, -0.7],
+                    offset: [-5.8, 2.4, 5.8],
+                    nonce: Date.now(),
+                  });
+                }}
+                className="col-span-2 py-1.5 rounded-xl bg-amber-500/12 hover:bg-amber-500/22 border border-amber-400/35 text-[10px] font-semibold text-amber-200 inline-flex items-center justify-center gap-1 transition cursor-pointer"
+              >
+                Inspect Active Construction &amp; Workers (Plot 7)
+              </button>
+            </div>
           </div>
         )}
       </div>
