@@ -227,6 +227,49 @@ export function GuestHouseModel({
         </group>
       </group>
 
+      {/* Diagonal terracotta hip-ridge tile caps running along all 4 roof corners */}
+      <group position={[0.85, 1.52, 0]}>
+        {[
+          [-2.34, 1.6, -0.88, 0],
+          [2.34, 1.6, 0.88, 0],
+          [-2.34, -1.6, -0.88, 0],
+          [2.34, -1.6, 0.88, 0],
+        ].map(([ex, ez, rx, rz], i) => {
+          const a = new THREE.Vector3(ex, 0.01, ez);
+          const b = new THREE.Vector3(rx, 1.12, rz);
+          const dir = new THREE.Vector3().subVectors(b, a);
+          const mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5);
+          const q = new THREE.Quaternion().setFromUnitVectors(
+            new THREE.Vector3(0, 1, 0),
+            dir.clone().normalize()
+          );
+          return (
+            <mesh key={`hr${i}`} position={mid} quaternion={q} castShadow>
+              <cylinderGeometry args={[0.048, 0.06, dir.length(), 6]} />
+              <meshStandardMaterial color="#87381f" roughness={0.62} />
+            </mesh>
+          );
+        })}
+      </group>
+
+      {/* Lawn Patio Seating on the quiet NE side lawn corner (clear of driveway & stepping path!) */}
+      <group position={[2.8, 0.03, 1.32]}>
+        <mesh position={[0, 0.14, 0]} castShadow>
+          <cylinderGeometry args={[0.2, 0.18, 0.03, 12]} />
+          <meshStandardMaterial color="#7a4c28" roughness={0.55} />
+        </mesh>
+        <mesh position={[0, 0.07, 0]}>
+          <cylinderGeometry args={[0.03, 0.03, 0.14, 6]} />
+          <meshStandardMaterial color="#2b303a" metalness={0.7} roughness={0.4} />
+        </mesh>
+        {[-0.32, 0.32].map((cxOff, i) => (
+          <mesh key={i} position={[cxOff, 0.09, 0]} castShadow>
+            <boxGeometry args={[0.16, 0.16, 0.16]} />
+            <meshStandardMaterial color="#8d5c34" roughness={0.65} />
+          </mesh>
+        ))}
+      </group>
+
       {/* Main Villa House Body */}
       <group position={[0.85, 0, 0]}>
         <mesh position={[0, 0.14, 0]} castShadow receiveShadow>
@@ -442,6 +485,19 @@ export function GuestHouseModel({
         ))}
       </group>
 
+      {/* Warm Exterior Wall Sconce Fixtures beside main door */}
+      {[-0.5, 0.5].map((sz, i) => (
+        <mesh key={`sc${i}`} position={[-1.16, 0.92, sz]}>
+          <boxGeometry args={[0.06, 0.14, 0.06]} />
+          <meshStandardMaterial
+            color="#fff6dd"
+            emissive="#ffca6d"
+            emissiveIntensity={0.3 + nightFactor * 3.0}
+            toneMapped={false}
+          />
+        </mesh>
+      ))}
+
       <FloatingBanner text="GUEST HOUSE" variant="guest" position={[0.7, 3.05, 0]} visible={showBanner} />
     </group>
   );
@@ -532,10 +588,14 @@ function CementBagTarpStack({ position }: { position: [number, number, number] }
           </mesh>
         ))
       )}
-      {/* Rumpled blue tarp draped cleanly over half the stack */}
-      <mesh position={[0.06, 0.16, 0]} rotation={[0.08, 0.04, -0.06]} castShadow>
-        <boxGeometry args={[0.48, 0.14, 0.38]} />
+      {/* Smooth vertex-displaced draped blue canvas tarpaulin */}
+      <mesh position={[0.02, 0.21, 0]} castShadow>
+        <boxGeometry args={[0.46, 0.06, 0.36, 4, 2, 4]} />
         <meshStandardMaterial map={rTex.tarpBlueMap} roughness={0.68} />
+      </mesh>
+      <mesh position={[0.25, 0.12, 0]} rotation={[0, 0, -0.25]} castShadow>
+        <planeGeometry args={[0.38, 0.22]} />
+        <meshStandardMaterial map={rTex.tarpBlueMap} side={THREE.DoubleSide} roughness={0.68} />
       </mesh>
     </group>
   );
@@ -783,6 +843,22 @@ export function UnderConstructionModel({
             </mesh>
           </group>
         )}
+
+        {/* White PVC Plumbing Pipe Bundle clearly visible near front */}
+        <group position={[0.78, 0.05, 1.24]} rotation={[0, 0.15, 0]}>
+          {[-0.06, 0, 0.06].map((pz, i) => (
+            <mesh key={i} position={[0, 0.036, pz]} rotation={[0, 0, Math.PI / 2]} castShadow>
+              <cylinderGeometry args={[0.032, 0.032, 0.85, 8]} />
+              <meshStandardMaterial color="#e2e8f0" roughness={0.36} />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Mortar Mixing Sand Ring */}
+        <mesh position={[-1.48, 0.035, 1.02]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.16, 0.24, 16]} />
+          <meshStandardMaterial color="#b89f78" roughness={0.96} />
+        </mesh>
 
         {/* Yellow/black safety barricade + corner stakes */}
         <group position={[0.45, 0.02, 1.32]}>

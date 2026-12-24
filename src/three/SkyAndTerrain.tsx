@@ -49,7 +49,7 @@ export function SkyDome({
 
   return (
     <mesh name="sky-dome" scale={[-1, 1, 1]}>
-      <sphereGeometry args={[280, 32, 20]} />
+      <sphereGeometry args={[460, 32, 20]} />
       <shaderMaterial
         ref={matRef}
         side={THREE.FrontSide}
@@ -293,9 +293,9 @@ export function TerrainAndWater({
 }) {
   const tex = useMemo(() => getTextureLibrary(), []);
 
-  // Seamless rolling countryside mesh staying flat at y = -0.025 around the layout & road corridor
+  // Seamless rolling countryside mesh (540×540) with a continuous carved channel underneath the NE river
   const terrainGeo = useMemo(() => {
-    const geo = new THREE.PlaneGeometry(360, 360, 110, 110);
+    const geo = new THREE.PlaneGeometry(540, 540, 128, 128);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) {
@@ -306,32 +306,37 @@ export function TerrainAndWater({
       const dz = Math.max(0, Math.max(-44 - z, z - 62));
       const padDist = Math.hypot(dx, dz);
 
+      // Exact river centerline equation matching OUTER_RIVER_POINTS
+      const riverZ = -38 + x * 0.542;
+      const rDist = Math.abs(z - riverZ);
+      // Keep river basin strictly flat & below water plane all the way past fog edge!
+      const riverMask = THREE.MathUtils.smoothstep(rDist, 10.0, 26.0);
+
       if (padDist < 6) {
         pos.setY(i, -0.025);
       } else {
-        const riverZ = -35 + (x - 6) * 0.52;
-        const rDist = Math.abs(z - riverZ);
-        const riverCarve = Math.max(0, 1 - rDist / 16) * -0.4;
         const blend = Math.min(1, (padDist - 6) / 30);
         const hill =
           (Math.sin(x * 0.03) * Math.cos(z * 0.026) * 4.2 +
             Math.sin((x + z) * 0.017) * 5.0 +
-            Math.max(0, (padDist - 58) * 0.085)) *
-          blend;
-        pos.setY(i, -0.025 + hill + riverCarve * blend);
+            Math.max(0, (padDist - 68) * 0.065)) *
+          blend *
+          riverMask;
+        const basinDrop = (1 - riverMask) * -0.18;
+        pos.setY(i, -0.025 + hill + basinDrop * blend);
       }
     }
     geo.computeVertexNormals();
     return geo;
   }, []);
 
-  // Outer river & sandy banks (now properly facing +Y!)
+  // Outer river & sandy banks extended far past the fog edge!
   const riverWaterGeo = useMemo(
-    () => buildRibbonGeometry(OUTER_RIVER_POINTS, 13.5, 96, 0.01),
+    () => buildRibbonGeometry(OUTER_RIVER_POINTS, 13.5, 128, 0.015),
     []
   );
   const riverBankGeo = useMemo(
-    () => buildRibbonGeometry(OUTER_RIVER_POINTS, 20.0, 96, -0.005),
+    () => buildRibbonGeometry(OUTER_RIVER_POINTS, 20.5, 128, -0.005),
     []
   );
 

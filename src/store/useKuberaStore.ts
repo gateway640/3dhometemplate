@@ -8,6 +8,7 @@ import type {
   LightingPreset,
   PlotDefinition,
   PlotStatus,
+  PlotStyle,
   ViewMode,
 } from "@/types/plot";
 
@@ -51,6 +52,7 @@ interface KuberaState {
   lightingPreset: LightingPreset;
   sunHour: number; // 6..21.5
   groundStyle: GroundStyle;
+  plotStyle: PlotStyle;
   showTreesAndPoles: boolean;
   showTraffic: boolean;
   showLabels: boolean;
@@ -96,6 +98,7 @@ interface KuberaState {
   setLightingPreset: (preset: LightingPreset) => void;
   setSunHour: (hour: number) => void;
   setGroundStyle: (style: GroundStyle) => void;
+  setPlotStyle: (style: PlotStyle) => void;
   toggleTreesAndPoles: () => void;
   toggleTraffic: () => void;
   toggleLabels: () => void;
@@ -148,6 +151,7 @@ export const useKuberaStore = create<KuberaState>((set, get) => ({
   lightingPreset: "day",
   sunHour: 11.4,
   groundStyle: "countryside",
+  plotStyle: "color_coded",
   showTreesAndPoles: true,
   showTraffic: true,
   showLabels: true,
@@ -281,6 +285,7 @@ export const useKuberaStore = create<KuberaState>((set, get) => ({
   },
 
   setGroundStyle: (style) => set({ groundStyle: style }),
+  setPlotStyle: (style) => set({ plotStyle: style }),
   toggleTreesAndPoles: () => set((s) => ({ showTreesAndPoles: !s.showTreesAndPoles })),
   toggleTraffic: () => set((s) => ({ showTraffic: !s.showTraffic })),
   toggleLabels: () => set((s) => ({ showLabels: !s.showLabels })),

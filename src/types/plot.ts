@@ -58,6 +58,7 @@ export type FilterMode = "all" | "available" | "sold";
 export type ViewMode = "3d" | "top";
 export type LightingPreset = "morning" | "day" | "golden" | "evening";
 export type GroundStyle = "countryside" | "maquette";
+export type PlotStyle = "real_land" | "color_coded";
 export type InfoModalTab = "videos" | "location" | "about" | "brochure";
 export type FacingFilter = "all" | "East" | "West" | "North" | "South" | "Corner";
 

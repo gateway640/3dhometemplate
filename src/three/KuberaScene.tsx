@@ -230,6 +230,7 @@ function SceneReadySignal() {
 function InnerWorld() {
   const sunHour = useKuberaStore((s) => s.sunHour);
   const groundStyle = useKuberaStore((s) => s.groundStyle);
+  const plotStyle = useKuberaStore((s) => s.plotStyle);
   const showTreesAndPoles = useKuberaStore((s) => s.showTreesAndPoles);
   const showTraffic = useKuberaStore((s) => s.showTraffic);
   const statuses = useKuberaStore((s) => s.statuses);
@@ -341,8 +342,12 @@ function InnerWorld() {
         <TerrainAndWater groundStyle={groundStyle} lighting={lighting} />
       </group>
 
-      {/* Textured Roads, Dashed Lines, Spline Entrance Road, Named Parcels & Perimeter */}
-      <RoadsAndCurbs groundStyle={groundStyle} nightFactor={lighting.nightFactor} />
+      {/* Textured Roads, Dashed Lines, Spline Entrance Road, Bridge, Compound Wall & Named Parcels */}
+      <RoadsAndCurbs
+        groundStyle={groundStyle}
+        plotStyle={plotStyle}
+        nightFactor={lighting.nightFactor}
+      />
 
       {/* Grand Entrance Archway, Live Billboard & Real-World Utility Towers */}
       <EntranceArch nightFactor={lighting.nightFactor} />
@@ -393,7 +398,7 @@ export function KuberaScene() {
           position: [-9.0, 76, 102],
           fov: 38,
           near: 0.4,
-          far: 620,
+          far: 820,
         }}
         gl={{
           antialias: true,

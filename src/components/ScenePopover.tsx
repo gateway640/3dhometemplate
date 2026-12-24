@@ -32,6 +32,8 @@ export function ScenePopover() {
   const setSunHour = useKuberaStore((s) => s.setSunHour);
   const groundStyle = useKuberaStore((s) => s.groundStyle);
   const setGroundStyle = useKuberaStore((s) => s.setGroundStyle);
+  const plotStyle = useKuberaStore((s) => s.plotStyle);
+  const setPlotStyle = useKuberaStore((s) => s.setPlotStyle);
   const showTreesAndPoles = useKuberaStore((s) => s.showTreesAndPoles);
   const toggleTreesAndPoles = useKuberaStore((s) => s.toggleTreesAndPoles);
   const showTraffic = useKuberaStore((s) => s.showTraffic);
@@ -121,6 +123,33 @@ export function ScenePopover() {
             <span>Noon</span>
             <span>Golden</span>
             <span>9:30 PM</span>
+          </div>
+        </div>
+
+        {/* Plot Surface Style: Deep Colors vs Real Land */}
+        <div className="space-y-1.5">
+          <span className="text-[11px] font-semibold text-slate-300">Plot Surface Style</span>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              onClick={() => setPlotStyle("color_coded")}
+              className={`py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                plotStyle === "color_coded"
+                  ? "border-amber-400/70 bg-amber-400/18 text-amber-200"
+                  : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10"
+              }`}
+            >
+              Deep Colors
+            </button>
+            <button
+              onClick={() => setPlotStyle("real_land")}
+              className={`py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                plotStyle === "real_land"
+                  ? "border-emerald-400/70 bg-emerald-500/18 text-emerald-200"
+                  : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10"
+              }`}
+            >
+              Real Land
+            </button>
           </div>
         </div>
 

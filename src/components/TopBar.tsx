@@ -29,6 +29,8 @@ export function TopBar({ onManualRefresh }: { onManualRefresh: () => void }) {
   const setFilterMode = useKuberaStore((s) => s.setFilterMode);
   const viewMode = useKuberaStore((s) => s.viewMode);
   const setViewMode = useKuberaStore((s) => s.setViewMode);
+  const plotStyle = useKuberaStore((s) => s.plotStyle);
+  const setPlotStyle = useKuberaStore((s) => s.setPlotStyle);
   const isTouring = useKuberaStore((s) => s.isTouring);
   const setTouring = useKuberaStore((s) => s.setTouring);
   const showPlotsDrawer = useKuberaStore((s) => s.showPlotsDrawer);
@@ -116,8 +118,8 @@ export function TopBar({ onManualRefresh }: { onManualRefresh: () => void }) {
                 <RefreshCw className={`h-2.5 w-2.5 ${isSyncing ? "animate-spin" : ""}`} />
               </button>
             </div>
-            <p className="text-[10.5px] text-slate-400 truncate max-w-[180px] lg:max-w-[260px]">
-              Gomatha Realtors · Chinthalapalem, Kothavalasa
+            <p className="text-[10.5px] text-slate-400 truncate max-w-[165px] 2xl:max-w-[260px]">
+              Gomatha Realtors · Chinthalapalem
             </p>
           </div>
         </div>
@@ -251,6 +253,23 @@ export function TopBar({ onManualRefresh }: { onManualRefresh: () => void }) {
 
         {/* Right Actions */}
         <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            onClick={() =>
+              setPlotStyle(plotStyle === "real_land" ? "color_coded" : "real_land")
+            }
+            title="Switch between Deep Color plots and Real Land (soil & turf)"
+            className={`whitespace-nowrap px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold border transition cursor-pointer ${
+              plotStyle === "color_coded"
+                ? "border-amber-400/55 bg-amber-400/14 text-amber-200 hover:bg-amber-400/22"
+                : "border-emerald-400/60 bg-emerald-500/16 text-emerald-200 hover:bg-emerald-500/24"
+            }`}
+          >
+            <span className="sm:hidden">{plotStyle === "real_land" ? "Land" : "Deep"}</span>
+            <span className="hidden sm:inline">
+              {plotStyle === "real_land" ? "Real Land" : "Deep Colors"}
+            </span>
+          </button>
+
           <button
             onClick={() => setShowPlotsDrawer(!showPlotsDrawer)}
             className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold border transition cursor-pointer ${

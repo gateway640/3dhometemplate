@@ -21,6 +21,7 @@ export function LegendCard() {
   const showPlotsDrawer = useKuberaStore((s) => s.showPlotsDrawer);
   const showLegend = useKuberaStore((s) => s.showLegend);
   const setShowLegend = useKuberaStore((s) => s.setShowLegend);
+  const plotStyle = useKuberaStore((s) => s.plotStyle);
   const statuses = useKuberaStore((s) => s.statuses);
   const localOverrides = useKuberaStore((s) => s.localOverrides);
   const selectPlot = useKuberaStore((s) => s.selectPlot);
@@ -59,12 +60,20 @@ export function LegendCard() {
           <div className="px-3.5 pb-3 pt-1 space-y-2 border-t border-white/8 text-[11px] text-slate-300">
             <div className="grid grid-cols-2 gap-x-2 gap-y-1.5">
               <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#62ca85] shrink-0" />
-                <span>Available</span>
+                <span
+                  className={`h-2.5 w-2.5 rounded-sm shrink-0 border border-emerald-400 ${
+                    plotStyle === "real_land" ? "bg-[#5c8c49]" : "bg-[#62ca85]"
+                  }`}
+                />
+                <span>{plotStyle === "real_land" ? "Open (Turf)" : "Available"}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#ea5653] shrink-0" />
-                <span>Sold out</span>
+                <span
+                  className={`h-2.5 w-2.5 rounded-sm shrink-0 border border-rose-400 ${
+                    plotStyle === "real_land" ? "bg-[#9b6447]" : "bg-[#ea5653]"
+                  }`}
+                />
+                <span>{plotStyle === "real_land" ? "Sold (Earth)" : "Sold out"}</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-sm bg-[#fbbf24] shrink-0" />

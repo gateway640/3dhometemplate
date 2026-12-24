@@ -708,16 +708,16 @@ export const ENTRANCE_ROAD_POINTS: Point2D[] = [
  * West Highway / Approach Bypass (inspired by real satellite context).
  */
 export const WEST_HIGHWAY_POINTS: Point2D[] = [
-  [-30.0, -185.0],
-  [-41.0, -118.0],
+  [-22.0, -245.0],
+  [-36.0, -152.0],
   [-52.0, -52.0],
   [-54.5, -28.0],
   [-58.0, 0.0],
   [-62.5, 26.0],
   [-68.0, 52.0],
   [-74.0, 82.0],
-  [-86.0, 132.0],
-  [-98.0, 185.0],
+  [-92.0, 165.0],
+  [-110.0, 245.0],
 ];
 
 /**
@@ -792,7 +792,8 @@ export const SITE_CANAL_POLYGONS: Point2D[][] = [
  * (inspired by the real satellite photo of Chinthalapalem / Kothavalasa!).
  */
 export const OUTER_RIVER_POINTS: Point2D[] = [
-  [-155.0, -122.0],
+  [-250.0, -173.0],
+  [-175.0, -132.0],
   [-95.0, -89.0],
   [-34.0, -56.0],
   [-14.0, -45.0],
@@ -801,8 +802,8 @@ export const OUTER_RIVER_POINTS: Point2D[] = [
   [46.0, -13.0],
   [68.0, -2.0],
   [90.0, 10.0],
-  [138.0, 36.0],
-  [190.0, 65.0],
+  [165.0, 51.0],
+  [255.0, 100.0],
 ];
 
 /**
@@ -877,9 +878,9 @@ export function generateRoadsideTrees(): TreePlacement[] {
     }
   }
 
-  // Along South E-W Road (north of 62/63)
+  // Along South E-W Road (north of 62/63 — keep center clear of billboard sightline!)
   for (let x = 1; x <= 19; x += 5.2) {
-    if (Math.abs(x - 10.5) > 2.4) {
+    if (Math.abs(x - 10.5) > 2.4 && Math.abs(x - 6.2) > 2.2) {
       add(x, 22.15, "palm", 0.95);
     }
   }

@@ -105,60 +105,61 @@ export function RealisticStreetLamps({ nightFactor }: { nightFactor: number }) {
 }
 
 /**
- * Builds sculpted aerodynamic side-profile car chassis via ExtrudeGeometry!
+ * Builds smooth modern contoured car body profiles with quadratic curves (no boxy armored look!).
  */
 function buildCarBodyGeo(kind: "sedan" | "suv" | "hatch"): THREE.ExtrudeGeometry {
-  const shape = new THREE.Shape();
+  const s = new THREE.Shape();
   if (kind === "suv") {
-    shape.moveTo(-0.66, 0.1);
-    shape.lineTo(0.66, 0.1);
-    shape.lineTo(0.68, 0.28);
-    shape.lineTo(0.56, 0.34);
-    shape.lineTo(0.28, 0.37);
-    shape.lineTo(0.12, 0.58);
-    shape.lineTo(-0.52, 0.58);
-    shape.lineTo(-0.64, 0.38);
-    shape.lineTo(-0.68, 0.14);
+    s.moveTo(-0.68, 0.12);
+    s.lineTo(0.68, 0.12);
+    s.quadraticCurveTo(0.73, 0.16, 0.72, 0.26);
+    s.quadraticCurveTo(0.69, 0.34, 0.56, 0.36);
+    s.lineTo(0.3, 0.38);
+    s.quadraticCurveTo(0.18, 0.56, 0.08, 0.59);
+    s.lineTo(-0.46, 0.59);
+    s.quadraticCurveTo(-0.6, 0.56, -0.66, 0.38);
+    s.lineTo(-0.7, 0.18);
   } else if (kind === "hatch") {
-    shape.moveTo(-0.52, 0.1);
-    shape.lineTo(0.54, 0.1);
-    shape.lineTo(0.56, 0.25);
-    shape.lineTo(0.42, 0.32);
-    shape.lineTo(0.2, 0.35);
-    shape.lineTo(0.05, 0.53);
-    shape.lineTo(-0.4, 0.53);
-    shape.lineTo(-0.52, 0.33);
+    s.moveTo(-0.54, 0.12);
+    s.lineTo(0.56, 0.12);
+    s.quadraticCurveTo(0.6, 0.16, 0.58, 0.24);
+    s.quadraticCurveTo(0.54, 0.31, 0.42, 0.33);
+    s.lineTo(0.22, 0.35);
+    s.quadraticCurveTo(0.1, 0.5, 0.02, 0.53);
+    s.lineTo(-0.36, 0.53);
+    s.quadraticCurveTo(-0.49, 0.5, -0.54, 0.34);
+    s.lineTo(-0.56, 0.18);
   } else {
     // Sleek sedan
-    shape.moveTo(-0.66, 0.1);
-    shape.lineTo(0.66, 0.1);
-    shape.lineTo(0.69, 0.23);
-    shape.lineTo(0.54, 0.3);
-    shape.lineTo(0.28, 0.32);
-    shape.lineTo(0.08, 0.52);
-    shape.lineTo(-0.32, 0.52);
-    shape.lineTo(-0.52, 0.34);
-    shape.lineTo(-0.66, 0.28);
+    s.moveTo(-0.68, 0.12);
+    s.lineTo(0.68, 0.12);
+    s.quadraticCurveTo(0.73, 0.16, 0.71, 0.24);
+    s.quadraticCurveTo(0.66, 0.3, 0.54, 0.32);
+    s.lineTo(0.3, 0.33);
+    s.quadraticCurveTo(0.18, 0.49, 0.06, 0.52);
+    s.lineTo(-0.28, 0.52);
+    s.quadraticCurveTo(-0.42, 0.49, -0.54, 0.35);
+    s.lineTo(-0.66, 0.32);
+    s.quadraticCurveTo(-0.71, 0.26, -0.7, 0.16);
   }
-  shape.closePath();
+  s.closePath();
 
-  const width = kind === "suv" ? 0.56 : 0.5;
-  const geo = new THREE.ExtrudeGeometry(shape, {
+  const width = kind === "suv" ? 0.54 : 0.48;
+  const geo = new THREE.ExtrudeGeometry(s, {
     depth: width,
     bevelEnabled: true,
-    bevelThickness: 0.035,
-    bevelSize: 0.03,
-    bevelSegments: 2,
+    bevelThickness: 0.045,
+    bevelSize: 0.028,
+    bevelSegments: 3,
+    curveSegments: 10,
   });
-  // Rotate so vehicle faces +Z (matches lookAt forward axis cleanly!)
   geo.translate(0, 0, -width / 2);
   geo.rotateY(Math.PI / 2);
   return geo;
 }
 
 /**
- * Reusable static sculpted vehicle component (used BOTH for animated traffic
- * AND for the parked silver SUV inside Plot 9 Guest House driveway!).
+ * Reusable sleek modern contoured vehicle component (used for parked Guest House SUV & road traffic).
  */
 export function SculptedVehicleMesh({
   kind,
@@ -180,12 +181,10 @@ export function SculptedVehicleMesh({
   if (kind === "bus") {
     return (
       <group>
-        {/* Main Executive Shuttle Bus Shell */}
         <mesh position={[0, 0.44, 0]} castShadow>
           <boxGeometry args={[0.78, 0.68, 2.38]} />
           <meshStandardMaterial color="#f4f6f8" metalness={0.35} roughness={0.28} />
         </mesh>
-        {/* Kubera Green Corporate Livery Band */}
         <mesh position={[0, 0.32, 0]}>
           <boxGeometry args={[0.79, 0.22, 2.4]} />
           <meshStandardMaterial color="#16803d" roughness={0.36} />
@@ -194,17 +193,14 @@ export function SculptedVehicleMesh({
           <boxGeometry args={[0.792, 0.04, 2.4]} />
           <meshStandardMaterial color="#f5b731" metalness={0.45} roughness={0.3} />
         </mesh>
-        {/* Panoramic Tinted Glass Ribbon */}
         <mesh position={[0, 0.62, 0.02]}>
           <boxGeometry args={[0.795, 0.24, 2.18]} />
           <meshPhysicalMaterial color="#1e3c5c" metalness={0.5} roughness={0.08} clearcoat={1} />
         </mesh>
-        {/* Roof AC Pod */}
         <mesh position={[0, 0.82, 0.1]} castShadow>
           <boxGeometry args={[0.48, 0.1, 0.82]} />
           <meshStandardMaterial color="#e5e9ee" roughness={0.45} />
         </mesh>
-        {/* 4 Wheels with Alloy Hubs */}
         {[
           [-0.38, 0.13, 0.72],
           [0.38, 0.13, 0.72],
@@ -222,7 +218,6 @@ export function SculptedVehicleMesh({
             </mesh>
           </group>
         ))}
-        {/* Headlights & Taillights */}
         {[-0.26, 0.26].map((hx, i) => (
           <mesh key={`bh${i}`} position={[hx, 0.24, 1.2]}>
             <boxGeometry args={[0.14, 0.08, 0.03]} />
@@ -252,10 +247,14 @@ export function SculptedVehicleMesh({
     );
   }
 
-  const zOff = kind === "hatch" ? 0.42 : 0.46;
-  const wOff = kind === "suv" ? 0.305 : 0.275;
-  const headZ = kind === "hatch" ? 0.56 : 0.71;
-  const tailZ = kind === "hatch" ? -0.55 : -0.68;
+  const zOff = kind === "hatch" ? 0.38 : 0.44;
+  const wOff = kind === "suv" ? 0.31 : 0.275;
+  const headZ = kind === "hatch" ? 0.59 : 0.735;
+  const tailZ = kind === "hatch" ? -0.57 : -0.715;
+  const winY = kind === "suv" ? 0.47 : 0.42;
+  const winZ = kind === "suv" ? -0.16 : kind === "hatch" ? -0.15 : -0.11;
+  const winLen = kind === "suv" ? 0.64 : kind === "hatch" ? 0.46 : 0.44;
+  const winH = kind === "suv" ? 0.145 : 0.12;
 
   return (
     <group>
@@ -264,49 +263,95 @@ export function SculptedVehicleMesh({
         <mesh geometry={bodyGeo} castShadow receiveShadow>
           <meshPhysicalMaterial
             color={color}
-            metalness={0.58}
-            roughness={0.24}
-            clearcoat={0.85}
-            clearcoatRoughness={0.14}
+            metalness={0.56}
+            roughness={0.22}
+            clearcoat={0.92}
+            clearcoatRoughness={0.12}
           />
         </mesh>
       )}
-      {/* Glossy cabin glass band */}
-      <mesh position={[0, kind === "suv" ? 0.46 : 0.42, kind === "hatch" ? -0.14 : -0.12]}>
-        <boxGeometry args={[wOff * 2.02, kind === "suv" ? 0.17 : 0.145, kind === "hatch" ? 0.54 : 0.58]} />
-        <meshPhysicalMaterial color="#1f3b59" metalness={0.65} roughness={0.08} clearcoat={1} />
+
+      {/* Sleek sloped dark-tinted front windshield (matches body rake angle!) */}
+      <mesh
+        position={[0, winY + 0.005, kind === "suv" ? 0.225 : kind === "hatch" ? 0.145 : 0.195]}
+        rotation={[kind === "suv" ? -0.52 : -0.62, 0, 0]}
+      >
+        <planeGeometry args={[wOff * 1.62, kind === "suv" ? 0.24 : 0.21]} />
+        <meshPhysicalMaterial color="#18304a" metalness={0.75} roughness={0.08} clearcoat={1} />
       </mesh>
+      {/* Sloped rear windshield */}
+      <mesh
+        position={[0, winY, kind === "suv" ? -0.585 : kind === "hatch" ? -0.47 : -0.44]}
+        rotation={[kind === "suv" ? 0.45 : 0.58, Math.PI, 0]}
+      >
+        <planeGeometry args={[wOff * 1.56, kind === "suv" ? 0.22 : 0.19]} />
+        <meshPhysicalMaterial color="#18304a" metalness={0.75} roughness={0.08} clearcoat={1} />
+      </mesh>
+      {/* Flush left & right side window strips + body-colored B-pillar */}
+      {[-1, 1].map((side) => (
+        <group key={`sw${side}`} position={[side * (wOff + 0.005), winY, winZ]}>
+          <mesh rotation={[0, side * (Math.PI / 2), 0]}>
+            <planeGeometry args={[winLen, winH]} />
+            <meshPhysicalMaterial color="#1b3654" metalness={0.72} roughness={0.08} clearcoat={1} />
+          </mesh>
+          <mesh position={[side * 0.004, 0, 0.02]}>
+            <boxGeometry args={[0.012, winH + 0.01, 0.04]} />
+            <meshStandardMaterial color="#1e232b" roughness={0.45} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Front dark radiator grille & silver emblem */}
+      <mesh position={[0, 0.205, headZ - 0.006]}>
+        <boxGeometry args={[0.3, 0.095, 0.025]} />
+        <meshStandardMaterial color="#1c2026" roughness={0.55} />
+      </mesh>
+      <mesh position={[0, 0.21, headZ + 0.008]}>
+        <boxGeometry args={[0.06, 0.025, 0.012]} />
+        <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.18} />
+      </mesh>
+      {/* Subtle lower front & rear bumpers */}
+      <mesh position={[0, 0.125, headZ - 0.015]}>
+        <boxGeometry args={[wOff * 1.88, 0.055, 0.05]} />
+        <meshStandardMaterial color="#232830" roughness={0.72} />
+      </mesh>
+      <mesh position={[0, 0.135, tailZ + 0.015]}>
+        <boxGeometry args={[wOff * 1.88, 0.06, 0.05]} />
+        <meshStandardMaterial color="#232830" roughness={0.72} />
+      </mesh>
+
       {/* Side mirrors */}
-      {[-wOff - 0.03, wOff + 0.03].map((mx, i) => (
+      {[-wOff - 0.028, wOff + 0.028].map((mx, i) => (
         <mesh key={i} position={[mx, 0.36, 0.16]}>
-          <boxGeometry args={[0.07, 0.045, 0.08]} />
-          <meshStandardMaterial color={color} metalness={0.5} roughness={0.3} />
+          <boxGeometry args={[0.065, 0.042, 0.072]} />
+          <meshStandardMaterial color={color} metalness={0.5} roughness={0.28} />
         </mesh>
       ))}
+
       {/* SUV Roof rails */}
       {kind === "suv" &&
         [-0.2, 0.2].map((rx, i) => (
           <mesh key={i} position={[rx, 0.625, -0.18]}>
-            <boxGeometry args={[0.03, 0.03, 0.62]} />
-            <meshStandardMaterial color="#adb5bd" metalness={0.85} roughness={0.25} />
+            <boxGeometry args={[0.026, 0.028, 0.6]} />
+            <meshStandardMaterial color="#c4ccd4" metalness={0.85} roughness={0.25} />
           </mesh>
         ))}
 
       {/* 4 Rubber tires with metallic alloy rims */}
       {[
-        [-wOff, 0.105, zOff * 0.85],
-        [wOff, 0.105, zOff * 0.85],
+        [-wOff, 0.105, zOff * 0.9],
+        [wOff, 0.105, zOff * 0.9],
         [-wOff, 0.105, -zOff * 0.9],
         [wOff, 0.105, -zOff * 0.9],
       ].map(([wx, wy, wz], i) => (
         <group key={i} position={[wx, wy, wz]} rotation={[0, 0, Math.PI / 2]}>
           <mesh>
-            <cylinderGeometry args={[0.105, 0.105, 0.075, 14]} />
-            <meshStandardMaterial color="#15171c" roughness={0.88} />
+            <cylinderGeometry args={[0.108, 0.108, 0.078, 16]} />
+            <meshStandardMaterial color="#14161a" roughness={0.9} />
           </mesh>
           <mesh>
-            <cylinderGeometry args={[0.062, 0.062, 0.084, 10]} />
-            <meshStandardMaterial color="#d2dbe4" metalness={0.88} roughness={0.2} />
+            <cylinderGeometry args={[0.064, 0.064, 0.086, 12]} />
+            <meshStandardMaterial color="#d2dbe4" metalness={0.9} roughness={0.18} />
           </mesh>
         </group>
       ))}

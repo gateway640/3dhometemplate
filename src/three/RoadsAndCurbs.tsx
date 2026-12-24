@@ -12,7 +12,7 @@ import {
 } from "@/data/kuberaLayout";
 import { buildRibbonGeometry } from "./SkyAndTerrain";
 import { getTextureLibrary } from "./textures";
-import type { GroundStyle } from "@/types/plot";
+import type { GroundStyle, PlotStyle } from "@/types/plot";
 
 function makeParcelLabelTexture(label: string) {
   const c = document.createElement("canvas");
@@ -20,33 +20,144 @@ function makeParcelLabelTexture(label: string) {
   c.height = 128;
   const ctx = c.getContext("2d")!;
   ctx.clearRect(0, 0, 512, 128);
-  ctx.fillStyle = "rgba(45, 52, 62, 0.72)";
-  ctx.font = "800 44px 'Inter', system-ui, sans-serif";
+  ctx.fillStyle = "rgba(42, 48, 56, 0.72)";
+  ctx.font = "800 40px 'Inter', system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(label, 256, 64);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
   return tex;
 }
 
 /**
+ * Concrete Highway Bridge crossing the NE River cleanly with piers, parapets & expansion joints!
+ */
+function WestHighwayRiverBridge() {
+  const tex = useMemo(() => getTextureLibrary(), []);
+  // Exact crossing of WEST_HIGHWAY_POINTS ([-36,-152]->[-52,-52]) and OUTER_RIVER_POINTS ([-95,-89]->[-34,-56]):
+  // Center ≈ [-49.97, -64.7], highway tangent (-16, +100) => local +Z rotates by atan2(-16, 100)
+  const yaw = Math.atan2(-16, 100);
+  const span = 23.4;
+  const deckW = 5.4;
+
+  return (
+    <group position={[-49.97, 0.0, -64.7]} rotation={[0, yaw, 0]}>
+      {/* Approach ramps gently rising from highway to bridge deck */}
+      {[-1, 1].map((side) => (
+        <mesh
+          key={`ramp${side}`}
+          position={[0, 0.36, side * (span * 0.5 + 3.2)]}
+          rotation={[side * 0.11, 0, 0]}
+          receiveShadow
+          castShadow
+        >
+          <boxGeometry args={[deckW - 0.5, 0.28, 6.8]} />
+          <meshStandardMaterial map={tex.asphaltMap} color="#585e66" roughness={0.86} />
+        </mesh>
+      ))}
+      {/* Main concrete bridge box girder */}
+      <mesh position={[0, 0.58, 0]} castShadow receiveShadow>
+        <boxGeometry args={[deckW, 0.42, span]} />
+        <meshStandardMaterial map={tex.concreteMap} color="#cbc7be" roughness={0.85} />
+      </mesh>
+      {/* Asphalt road deck */}
+      <mesh position={[0, 0.81, 0]} receiveShadow>
+        <boxGeometry args={[4.6, 0.06, span + 0.4]} />
+        <meshStandardMaterial map={tex.asphaltMap} color="#555b63" roughness={0.86} />
+      </mesh>
+      {/* Dashed white center line */}
+      {[-8, -4, 0, 4, 8].map((zOff, i) => (
+        <mesh key={i} position={[0, 0.845, zOff]}>
+          <boxGeometry args={[0.12, 0.01, 1.8]} />
+          <meshStandardMaterial color="#f1f5f9" roughness={0.65} />
+        </mesh>
+      ))}
+      {/* Twin white concrete parapet crash walls & top steel handrail */}
+      {[-deckW * 0.5 + 0.18, deckW * 0.5 - 0.18].map((xOff, i) => (
+        <group key={i} position={[xOff, 0.8, 0]}>
+          <mesh position={[0, 0.34, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.26, 0.68, span]} />
+            <meshStandardMaterial color="#e6e4de" roughness={0.8} />
+          </mesh>
+          <mesh position={[0, 0.78, 0]}>
+            <boxGeometry args={[0.08, 0.08, span]} />
+            <meshStandardMaterial color="#64748b" metalness={0.75} roughness={0.35} />
+          </mesh>
+        </group>
+      ))}
+      {/* Concrete piers standing firmly inside the NE River */}
+      {[-6.2, 0, 6.2].map((pz, i) => (
+        <group key={i} position={[0, 0.1, pz]}>
+          {[-1.6, 1.6].map((px, k) => (
+            <mesh key={k} position={[px, 0.1, 0]} castShadow>
+              <cylinderGeometry args={[0.42, 0.48, 1.0, 12]} />
+              <meshStandardMaterial color="#a8a49c" roughness={0.9} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/**
+ * Precast concrete paneled estate compound wall wrapping the entire site boundary
+ * (open cleanly at the Entrance Arch driveway!).
+ */
+function EstateCompoundWall({
+  segments,
+}: {
+  segments: Array<{ mid: [number, number]; len: number; rotY: number; end: [number, number] }>;
+}) {
+  const tex = useMemo(() => getTextureLibrary(), []);
+
+  return (
+    <group>
+      {segments.map((seg, i) => (
+        <group key={i}>
+          <group position={[seg.mid[0], 0, seg.mid[1]]} rotation={[0, seg.rotY, 0]}>
+            {/* Precast wall panel */}
+            <mesh position={[0, 0.25, 0]} castShadow receiveShadow>
+              <boxGeometry args={[seg.len, 0.5, 0.16]} />
+              <meshStandardMaterial map={tex.concreteMap} color="#d6d1c6" roughness={0.88} />
+            </mesh>
+            {/* Coping top stone */}
+            <mesh position={[0, 0.52, 0]} receiveShadow>
+              <boxGeometry args={[seg.len + 0.04, 0.05, 0.22]} />
+              <meshStandardMaterial color="#b9b3a6" roughness={0.82} />
+            </mesh>
+          </group>
+          {/* Corner RCC pillar */}
+          <mesh position={[seg.end[0], 0.3, seg.end[1]]} castShadow>
+            <boxGeometry args={[0.28, 0.6, 0.28]} />
+            <meshStandardMaterial color="#c4beb2" roughness={0.85} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/**
  * Renders crisp textured asphalt roads, dashed center lane markings, crosswalks,
- * smooth Catmull-Rom Entrance Road & West Highway (now properly facing +Y in BOTH modes!),
- * concrete cluster curbs, labeled Named Parcel stone slabs, and an open-gate golden perimeter.
+ * smooth Catmull-Rom Entrance Road & West Highway + concrete River Bridge,
+ * raised cluster curbs, Named Parcel reserve pads, and precast estate compound wall!
  */
 export function RoadsAndCurbs({
   groundStyle,
+  plotStyle,
   nightFactor,
 }: {
   groundStyle: GroundStyle;
+  plotStyle: PlotStyle;
   nightFactor: number;
 }) {
   const tex = useMemo(() => getTextureLibrary(), []);
   const parcelLabelTex = useMemo(() => makeParcelLabelTexture("NAMED PARCEL"), []);
+  const isRealLand = plotStyle === "real_land";
 
-  // Smooth spline Entrance Road & West Highway (with proper +Y normals!)
   const entranceRoadGeo = useMemo(
     () => buildRibbonGeometry(ENTRANCE_ROAD_POINTS, 3.35, 56, 0.045),
     []
@@ -56,11 +167,11 @@ export function RoadsAndCurbs({
     []
   );
   const westHighwayGeo = useMemo(
-    () => buildRibbonGeometry(WEST_HIGHWAY_POINTS, 4.6, 56, 0.03),
+    () => buildRibbonGeometry(WEST_HIGHWAY_POINTS, 4.6, 84, 0.04),
     []
   );
 
-  // Dashed lane line segments for internal roads
+  // Dashed lane markings for internal roads
   const dashSegments = useMemo(() => {
     const dashes: Array<{ x: number; z: number; w: number; d: number }> = [];
     const dashLen = 1.05;
@@ -121,9 +232,8 @@ export function RoadsAndCurbs({
     });
   }, []);
 
-  // Open Site Perimeter glowing boundary line (leaves clean gate opening at Entrance Arch!)
-  // Start from East pillar [-0.75, 26.4] wrapping all the way around to West pillar [-4.3, 25.0]
-  const perimeterGeo = useMemo(() => {
+  // Ordered open site perimeter points (leaves clean gate opening at Entrance Archway!)
+  const { perimeterTubeGeo, wallSegments } = useMemo(() => {
     const eastIdx = SITE_PERIMETER.findIndex(([x, z]) => x === -0.9 && z === 26.4);
     const ordered: Array<[number, number]> =
       eastIdx >= 0
@@ -132,16 +242,31 @@ export function RoadsAndCurbs({
             ...SITE_PERIMETER.slice(0, eastIdx + 1),
           ]
         : SITE_PERIMETER;
-    // Replace the closed gate segment with clean endpoints right at the two arch pillars
     const filtered = ordered.filter(([x, z]) => !(x === -4.2 && z === 24.8));
-    const pts = [
-      new THREE.Vector3(-4.45, 0.09, 26.2),
-      ...filtered.slice(0, -1).map(([x, z]) => new THREE.Vector3(x, 0.09, z)),
-      new THREE.Vector3(-0.55, 0.09, 26.2),
+    const pts2d: Array<[number, number]> = [
+      [-4.45, 26.2],
+      ...filtered.slice(0, -1),
+      [-0.55, 26.2],
     ];
-    const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.06);
-    return new THREE.TubeGeometry(curve, 180, 0.13, 6, false);
-  }, []);
+    const pts3d = pts2d.map(([x, z]) => new THREE.Vector3(x, isRealLand ? 0.57 : 0.09, z));
+    const curve = new THREE.CatmullRomCurve3(pts3d, false, "catmullrom", 0.04);
+    const tube = new THREE.TubeGeometry(curve, 180, isRealLand ? 0.045 : 0.13, 6, false);
+
+    const segs: Array<{ mid: [number, number]; len: number; rotY: number; end: [number, number] }> = [];
+    for (let i = 0; i < pts2d.length - 1; i++) {
+      const a = pts2d[i];
+      const b = pts2d[i + 1];
+      const dx = b[0] - a[0];
+      const dz = b[1] - a[1];
+      segs.push({
+        mid: [(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5],
+        len: Math.hypot(dx, dz),
+        rotY: -Math.atan2(dz, dx),
+        end: b,
+      });
+    }
+    return { perimeterTubeGeo: tube, wallSegments: segs };
+  }, [isRealLand]);
 
   // Entrance road center dashed line
   const entranceDashes = useMemo(() => {
@@ -154,7 +279,6 @@ export function RoadsAndCurbs({
     const out: Array<{ pos: [number, number, number]; rotY: number }> = [];
     for (let t = 0.06; t < 0.96; t += 0.08) {
       const p = curve.getPointAt(t);
-      // Leave clean space under the yellow "ENTRANCE ROAD" banner
       if (p.z > 30.0 && p.z < 37.0) continue;
       const tan = curve.getTangentAt(t);
       out.push({ pos: [p.x, 0.065, p.z], rotY: Math.atan2(tan.x, tan.z) });
@@ -178,8 +302,8 @@ export function RoadsAndCurbs({
             <meshStandardMaterial
               map={tex.asphaltMap}
               bumpMap={tex.asphaltBump}
-              bumpScale={0.025}
-              color={groundStyle === "countryside" ? "#6c727a" : "#828890"}
+              bumpScale={0.028}
+              color={groundStyle === "countryside" ? "#60666e" : "#7c828a"}
               roughness={0.86}
               metalness={0.04}
             />
@@ -201,7 +325,7 @@ export function RoadsAndCurbs({
         </mesh>
       ))}
 
-      {/* Entrance crosswalk zebra stripes right inside the arch */}
+      {/* Entrance crosswalk zebra stripes */}
       {[-0.95, -0.48, 0, 0.48, 0.95].map((dx, i) => (
         <mesh key={i} position={[-2.5 + dx, 0.076, 24.4]} receiveShadow>
           <boxGeometry args={[0.24, 0.008, 1.05]} />
@@ -221,18 +345,18 @@ export function RoadsAndCurbs({
           <meshStandardMaterial
             map={tex.concreteMap}
             bumpMap={tex.concreteBump}
-            bumpScale={0.018}
-            color="#e7e4dc"
-            roughness={0.82}
+            bumpScale={0.02}
+            color="#e2dfd6"
+            roughness={0.84}
           />
         </mesh>
       ))}
 
-      {/* Smooth Spline Entrance Road + Concrete Shoulders (visible in BOTH Countryside & Maquette!) */}
+      {/* Smooth Spline Entrance Road + Concrete Shoulders */}
       <mesh geometry={entranceCurbGeo} receiveShadow>
         <meshStandardMaterial
           map={tex.concreteMap}
-          color="#dedad0"
+          color="#dad6cc"
           roughness={0.84}
           side={THREE.DoubleSide}
         />
@@ -241,8 +365,8 @@ export function RoadsAndCurbs({
         <meshStandardMaterial
           map={tex.asphaltMap}
           bumpMap={tex.asphaltBump}
-          bumpScale={0.025}
-          color={groundStyle === "countryside" ? "#6c727a" : "#828890"}
+          bumpScale={0.028}
+          color={groundStyle === "countryside" ? "#60666e" : "#7c828a"}
           roughness={0.86}
           side={THREE.DoubleSide}
         />
@@ -254,7 +378,7 @@ export function RoadsAndCurbs({
         </mesh>
       ))}
 
-      {/* Entrance Road crisp yellow pavement banner */}
+      {/* Entrance Road yellow pavement banner */}
       <mesh position={[-2.62, 0.072, 33.4]} rotation={[-Math.PI / 2, 0, 0.06]}>
         <planeGeometry args={[1.65, 6.2]} />
         <meshStandardMaterial
@@ -264,28 +388,31 @@ export function RoadsAndCurbs({
         />
       </mesh>
 
-      {/* West Highway (context only in Countryside mode) */}
+      {/* West Highway + REAL Concrete River Bridge */}
       {groundStyle === "countryside" && (
-        <mesh geometry={westHighwayGeo} receiveShadow>
-          <meshStandardMaterial
-            map={tex.asphaltMap}
-            color="#585e66"
-            roughness={0.88}
-            side={THREE.DoubleSide}
-          />
-        </mesh>
+        <>
+          <mesh geometry={westHighwayGeo} receiveShadow>
+            <meshStandardMaterial
+              map={tex.asphaltMap}
+              color="#555b63"
+              roughness={0.88}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+          <WestHighwayRiverBridge />
+        </>
       )}
 
-      {/* Named Parcel (from layout) — West reserve subdivided slabs with clean ground labels */}
+      {/* Named Parcel (from layout) — West reserve subdivided slabs */}
       {namedParcelMeshes.map((item, idx) => (
         <group key={idx}>
           <mesh geometry={item.geo} castShadow receiveShadow>
             <meshStandardMaterial
               map={tex.namedParcelMap}
               bumpMap={tex.plotSurfaceBump}
-              bumpScale={0.012}
-              color="#d4d1c7"
-              roughness={0.82}
+              bumpScale={0.016}
+              color="#d4d0c6"
+              roughness={0.86}
             />
           </mesh>
           <lineLoop geometry={item.lineGeo}>
@@ -302,12 +429,15 @@ export function RoadsAndCurbs({
         <meshBasicMaterial map={parcelLabelTex} transparent depthWrite={false} />
       </mesh>
 
-      {/* Golden Site Perimeter Boundary Tube (open cleanly at the Entrance Archway!) */}
-      <mesh geometry={perimeterGeo}>
+      {/* Real Precast Concrete Estate Compound Wall in Real Land mode */}
+      {isRealLand && <EstateCompoundWall segments={wallSegments} />}
+
+      {/* Subtle Golden Site Boundary Crest (glows warmly at Dusk / Evening; bold in Color Coded mode) */}
+      <mesh geometry={perimeterTubeGeo}>
         <meshStandardMaterial
           color="#f7dc6f"
           emissive="#f5b731"
-          emissiveIntensity={0.28 + nightFactor * 1.15}
+          emissiveIntensity={isRealLand ? 0.14 + nightFactor * 1.15 : 0.28 + nightFactor * 1.15}
           roughness={0.35}
           toneMapped={false}
         />
